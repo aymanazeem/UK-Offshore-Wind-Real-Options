@@ -66,14 +66,15 @@ def breakeven_price(capacity_mw=P.CAPACITY_MW, cf=P.CF_MEAN, wacc=P.WACC, tax_ra
 def main() -> None:
     lcoe = pretax_lcoe()
     after_tax = breakeven_price(wacc=P.POST_TAX_WACC, tax_rate=P.TAX_RATE)
-    print("LCOE reconciliation (central inputs)")
-    print(f"  published benchmark (Arup/DESNZ)   £{BENCHMARK_LCOE:.1f}/MWh   "
+    print("Levelised cost of energy (LCOE), central inputs")
+    print(f"  published benchmark (Arup for DESNZ)   £{BENCHMARK_LCOE:.2f}/MWh   "
           f"(£88.5 in {P.ARUP_PRICE_YEAR} prices)")
     gap = lcoe - BENCHMARK_LCOE
-    print(f"  model pre-tax LCOE                  £{lcoe:.1f}/MWh   "
-          f"({'+' if gap >= 0 else '-'}£{abs(gap):.1f} vs benchmark; docs/decisions.md explains the gap)")
-    print(f"  after-tax break-even price          £{after_tax:.1f}/MWh   "
-          f"(after-tax view: {P.TAX_RATE:.0%} tax, discounted at {P.POST_TAX_WACC:.2%})")
+    print(f"  model, before tax                      £{lcoe:.2f}/MWh   "
+          f"({'+' if gap >= 0 else '−'}£{abs(gap):.2f} against the benchmark; docs/decisions.md "
+          f"explains the gap)")
+    print(f"  break-even price after tax             £{after_tax:.2f}/MWh   "
+          f"({P.TAX_RATE:.0%} tax, discounted at {P.POST_TAX_WACC:.2%})")
     merchant = operating_prices(simulate_price_paths().annual_prices, LIFE)[:, P.CFD_TERM_YEARS:]
     print(f"  CfD strike is £{P.CFD_STRIKE:.2f}/MWh for {P.CFD_TERM_YEARS} years; after the CfD the "
           f"market price averages £{merchant.mean():.0f}, of which wind captures "

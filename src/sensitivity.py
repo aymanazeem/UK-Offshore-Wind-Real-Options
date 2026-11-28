@@ -1,6 +1,6 @@
 """
-Sensitivity of the static NPV: which input, moved across its sourced range, changes the answer
-most, and how far each would have to move for the project to break even.
+Sensitivity of the static NPV: which input, moved across its range, changes the answer most, and
+how far each would have to move for the project to break even.
 
 We simulate prices and generation once and hold them fixed, then flex one economic input at a
 time (this is a "one-at-a-time tornado"). Each bar therefore isolates a single assumption. The
@@ -19,7 +19,7 @@ from scipy.optimize import brentq
 from config import parameters as P
 from src.price_simulator import simulate_price_paths
 from src.generation_model import simulate_generation
-from src.financial_model import value_paths
+from src.financial_model import money, value_paths
 
 _OM = P.OPEX_OM_INSURANCE_K
 _TN = P.OPEX_TNUOS_K
@@ -105,14 +105,12 @@ def compute(n_paths: int = P.N_PATHS, seed: int = P.RANDOM_SEED) -> tuple[float,
 def main(argv=None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     n_paths = next((int(a.split("=")[1]) for a in argv if a.startswith("--n=")), P.N_PATHS)
-    bn = 1e9
     base, levers = compute(n_paths=n_paths)
-    print(f"Static NPV sensitivity ({n_paths:,} paths). Base case £{base / bn:+.3f}bn\n")
-    print(f"  {'lever':<32}{'low NPV':>10}{'high NPV':>10}{'swing':>9}   break-even")
+    print(f"NPV sensitivity, one input at a time ({n_paths:,} futures). Central case {money(base)}\n")
+    print(f"  {'input':<32}{'NPV, low end':>14}{'NPV, high end':>15}   break-even")
     for lv in reversed(levers):  # widest swing first
-        be = "none in range" if lv.breakeven is None else f"{lv.breakeven:,.2f}"
-        print(f"  {lv.label:<32}{lv.npv_low / bn:>+9.2f} {lv.npv_high / bn:>+9.2f} "
-              f"{lv.swing / bn:>8.2f}   {be}")
+        be = "none in range" if lv.breakeven is None else f"{lv.breakeven:,.4g}"
+        print(f"  {lv.label:<32}{money(lv.npv_low):>14}{money(lv.npv_high):>15}   {be}")
 
 
 if __name__ == "__main__":

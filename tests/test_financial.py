@@ -97,6 +97,15 @@ def test_post_tax_rate_undoes_arups_conversion():
     assert (1 + pre_tax_nominal) / (1 + pi) - 1 == pytest.approx(P.WACC, rel=1e-12)
 
 
+@pytest.mark.parametrize("value, text", [
+    (2.87e6, "+£3m"), (-2.7e7, "−£27m"), (-2.396e8, "−£240m"), (3.49e8, "+£350m"),
+    (9.97e8, "+£1.00bn"), (-2.6912e9, "−£2.69bn"),
+])
+def test_money_is_written_as_in_the_readme(value, text):
+    # £bn from £1bn, otherwise £m: two significant figures from £100m, nearest £1m below that
+    assert fm.money(value) == text
+
+
 def test_remaining_ops_reconstructs_static(base_sim):
     price, gen = base_sim
     res = fm.value_paths(price, gen)
