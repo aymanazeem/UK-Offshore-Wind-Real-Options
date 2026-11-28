@@ -39,17 +39,17 @@ I build the price from three layers, all in log terms so each is a percentage mo
 
 - A season, a fixed within-year pattern, higher in winter.
 - A short-term wobble, fast swings that pull back toward normal. This is a mean-reverting (Ornstein-Uhlenbeck) process, fitted to the last 30 months of prices, January 2024 to June 2026. It reverts fast, with an 18 day half-life, so a spike fades halfway back in under three weeks.
-- A long-term drift, where the normal level itself moves on a slow random walk, with no pull back.
+- A long-term level, the normal price itself, which wanders on a slow random walk with no pull back.
 
-The long-term drift is what matters for the options. It lets the price range keep widening with time, the way real long-dated prices behave. A model with only mean reversion settles into a fixed band within weeks, so its range barely grows over decades and every timing option comes out worthless by construction.
+The long-term level is what matters for the options. It lets the price range keep widening with time, the way real long-dated prices behave. A model with only mean reversion settles into a fixed band within weeks, so its range barely grows over decades and every timing option comes out worthless by construction.
 
-I track the spread with P10 and P90, the prices that only 10% of futures fall below and rise above, with P50 the median. The P90 to P10 ratio grows from 1.23 in year 1 to 2.65 in year 40, so a year 1 range of roughly £69 to £84 becomes £46 to £123 by year 40. The average simulated price over the farm's life, £79, matches the average of the 30 months the fit uses. The median sits lower, near £76, because high prices stretch further above it than low prices fall below.
+I track the spread with P10 and P90, the prices that only 10% of futures fall below and rise above, with P50 the median. The P90 to P10 ratio grows from 1.23 in year 1 to 2.65 in year 40, so a year 1 range of roughly £69 to £84 becomes £46 to £123 by year 40. The average simulated price over the farm's life, £78.73/MWh, matches the £78.58 average of the days the fit uses. The median in each year sits lower, near £75, because high prices stretch further above it than low prices fall below.
 
-I cannot estimate the drift's size from 30 months of data, so I set it at 6%/yr and treat it as an assumption to test. I start the fit in 2024 on purpose, to exclude the 2021 to 2023 gas crisis, a one-off that would otherwise dominate a 40 year forecast.
+I cannot measure how much the long-term level wanders from 30 months of data, so I set its volatility, the typical yearly move, at 6% and treat it as an assumption to test. I also assume it has no trend, so real prices neither rise nor fall on average. I start the fit in 2024 on purpose, to exclude the 2021 to 2023 gas crisis, a one-off that would otherwise dominate a 40 year forecast.
 
 ![Price fan](outputs/charts/chart1_price_fan.png)
 
-*The blue band is the simulated P10 to P90 range, which widens with the horizon because of the long-term drift. The dark line is the price history in 2024 pounds, the grey block marks the 30 months the model is fitted to, and the dashed line marks first power for a farm committed now.*
+*The blue band is the simulated P10 to P90 range, which widens with the horizon because the long-term level wanders. The dark line is the price history in 2024 pounds, the grey block marks the 30 months the model is fitted to, and the dashed line marks first power for a farm committed now.*
 
 ### How much the farm generates
 
@@ -180,7 +180,7 @@ Eight things are weaker than the rest, and I flag them.
 - The transmission link. The developer pays for it during the build and gets its value back when the link is sold to an offshore transmission owner, after first power. Leaving it out, as Arup does, ignores the cost of funding it in between: £160m if the sale comes a year after first power, rising to £270m after four years, unless the sale price also covers the financing cost. Arup notes the sale can also make a profit, which would cut the other way.
 - The long-term price volatility, 6%/yr, is my assumption, not something the data can pin down. Across my test range of 4% to 10%, the farm's value moves from −£16m to +£69m, the value of waiting from £23m to £14m, and the second phase from £2m to £92m, so it matters most for the expansion. Waiting is worth less at higher volatility because, in this model, volatility also raises the average merchant price, from £78 to £89/MWh, which makes building now more attractive.
 - The buyer's discount rate and sale cost in the abandon option, 5.0% and 2%, have no single source.
-- The short-term price fit uses only 30 months. This is deliberate, to exclude the gas crisis, and it only sets the fast wobble. Its two numbers, how fast prices pull back and how big the swings are, are imprecise and shift noticeably with small changes to the data, but they barely move yearly prices. The long-run uncertainty comes from the drift.
+- The short-term price fit uses only 30 months. This is deliberate, to exclude the gas crisis, and it only sets the fast wobble. Its two numbers, how fast prices pull back and how big the swings are, are imprecise and shift noticeably with small changes to the data, but they barely move yearly prices. The long-run uncertainty comes from the long-term level.
 - The grid charge is at the central, location-specific figure. A better or worse sited farm pays very different charges, so siting can move the answer by about £550m either way.
 - The year to year spread of output comes from renewables.ninja, a free tool that estimates a turbine's output from past weather. I used one turbine at Dogger Bank in the North Sea, with NASA's MERRA-2 record of the weather from 2000 to 2019. I did not record the turbine model or hub height, so I cannot regenerate that series exactly. The model uses only its spread, a standard deviation of about 4% of average output, which is small next to the price uncertainty.
 

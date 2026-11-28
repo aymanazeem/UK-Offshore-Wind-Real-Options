@@ -30,7 +30,7 @@ Against leaving each figure in its published prices, restating the price history
 
 ## Prices
 
-### Two price factors, a fast wobble and a slow drift
+### Two price factors, a fast wobble and a wandering level
 
 The log price is a seasonal pattern plus two random parts, the structure Schwartz and Smith (2000) proposed for commodity prices: a short-term factor that pulls back towards normal, and a long-term level that moves on a random walk with no pull back. A model with only the pull-back settles into a fixed band within weeks, so its range barely grows with the horizon and every timing option comes out worthless by construction. The random walk lets the range keep widening, as long-dated prices do: the P90 to P10 ratio grows from 1.23 in year 1 to 2.65 in year 40.
 
@@ -38,7 +38,7 @@ The log price is a seasonal pattern plus two random parts, the structure Schwart
 
 I fit the season and the short-term factor to January 2024 to June 2026, which leaves out the 2021 to 2023 gas crisis, a one-off shock that would otherwise dominate a 40 year forecast. Fitting from 2018 instead, crisis included, would slow the pull-back from an 18 day half-life to 224 days and lift the average merchant-year price from £80 to £104/MWh. The NPV would rise to +£190m, and waiting would be worth nothing. The cost of the shorter window is a less precise short-term fit, below.
 
-### The long-term drift is my assumption
+### The long-term volatility is my assumption
 
 Thirty months cannot show how fast the long-run level moves, so I set its volatility at 6%/yr and test 4% to 10%. Across that range the NPV moves from −£16m to +£69m, the value of waiting from £23m to £14m, and the expansion option from £2m to £92m. Prices are lognormal, so a higher volatility also raises the average price: the average merchant-year price is £78, £80 and £89/MWh at 4%, 6% and 10%. That is why the value of waiting falls as volatility rises, since building now becomes more attractive. I also assume the level has no trend, so real prices neither rise nor fall on average.
 
@@ -114,11 +114,11 @@ After the CfD the farm sells at the market price, but wind earns less than the t
 
 ### Longstaff-Schwartz with a quadratic in price
 
-I value the options with the least-squares Monte Carlo method of Longstaff and Schwartz (2001), the standard method for options that can be exercised on many dates. At each decision it estimates the value of acting and of waiting from the price already seen, by fitting a quadratic across all futures. The test suite checks the engine against a binomial tree on a textbook American put, to within about 3%. A straight line or a cubic instead of the quadratic changes the option values by less than £1m.
+I value the options with the least-squares Monte Carlo method of Longstaff and Schwartz (2001), the standard method for options that can be exercised on many dates. At each decision it estimates the value of acting and of waiting from the price already seen, by fitting a quadratic across all futures. The test suite checks the engine against a binomial tree on a textbook American put, and the two agree to within 1%. A straight line or a cubic instead of the quadratic changes the option values by less than £1m.
 
 ### What each option means
 
-- Defer is the right to delay committing the farm by up to 4 years, including the right never to build. Four years is my choice. The value rises with each extra year allowed, from £3m with no wait to £23m with 4 years.
+- Defer is the right to delay committing the farm by up to 4 years, including the right never to build. Four years is my choice. The farm's value with this right rises with each extra year allowed, from £3m with no wait to £23m with 4 years, £20m more than building now.
 - Expand is the right to add a fully merchant 500 MW second phase in any year from 3 to 8 years after first power, at a 7.5% lower build cost. The saving is my assumption for lessons learned on the first phase. Arup's medium case has industry build costs flat to 2035 and 4.2% lower by 2040. With no saving the option would be worth £11m, with 4.2% £14m, and with 7.5% £17m.
 - Abandon is the right to sell the running farm to a buyer with a cheaper cost of capital. It is a financing gain rather than flexibility, and its two inputs, the buyer's 5.0% rate and the 2% sale cost, have no source, so it is illustrative only.
 
