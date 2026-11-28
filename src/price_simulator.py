@@ -252,7 +252,7 @@ def main(argv=None) -> None:
           f"{cal['metadata']['history_window'][1]} ({st['n_months']} months)")
     print(f"  short-term: kappa={st['kappa']:.2f} (half-life {st['half_life_days']:.0f} days), "
           f"sigma={st['sigma']:.3f}, level={st['level']:.3f}")
-    print(f"  long-term : sigma={P.PRICE_LT_VOL:.3f}/yr (assumption)")
+    print(f"  long-term : sigma={P.PRICE_LT_VOL:.3f}/yr (my assumption)")
 
     paths = simulate_price_paths(n_paths=n_paths)
     pct = paths.percentiles()
@@ -262,7 +262,7 @@ def main(argv=None) -> None:
     for yr in (0, 4, 14, 24, horizon - 1):
         p10, p50, p90 = pct[10][yr], pct[50][yr], pct[90][yr]
         print(f"  {yr + 1:>5} {p10:>7.1f} {p50:>7.1f} {p90:>7.1f} {p90 / p10:>8.2f}")
-    print("  (P90/P10 should GROW with the horizon under the two-factor model)")
+    print("  (the range widens with the horizon because the long-run level follows a random walk)")
 
 
 if __name__ == "__main__":

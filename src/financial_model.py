@@ -31,6 +31,18 @@ from src.price_simulator import simulate_price_paths
 from src.generation_model import simulate_generation
 
 
+def money(value: float) -> str:
+    """A signed £ amount as the README writes it: £bn from £1bn, otherwise £m, to two significant
+    figures from £100m and to the nearest £1m below that. For example +£3m, −£240m, +£2.40bn."""
+    sign = "+" if value >= 0 else "−"
+    size = abs(value)
+    if size >= 0.995e9:
+        return f"{sign}£{size / 1e9:.2f}bn"
+    if size >= 0.995e8:
+        return f"{sign}£{round(size / 1e7) * 10:.0f}m"
+    return f"{sign}£{size / 1e6:.0f}m"
+
+
 def discount_factors(times, wacc: float = P.WACC) -> np.ndarray:
     """(1 + wacc)^-t for each time t in years."""
     return (1.0 + wacc) ** (-np.asarray(times, dtype=float))
@@ -214,18 +226,18 @@ def main(argv=None) -> None:
     n_paths = next((int(a.split("=")[1]) for a in argv if a.startswith("--n=")), P.N_PATHS)
     res, pp, gp = run(n_paths=n_paths)
     s = res.summary()
-    bn = 1e9
-    print(f"Static NPV ({n_paths:,} paths): mean £{s['mean'] / bn:+.3f}bn  "
-          f"[P10 £{s['p10'] / bn:+.2f} · P50 £{s['p50'] / bn:+.2f} · P90 £{s['p90'] / bn:+.2f}]  "
-          f"P(NPV<0) {s['prob_negative']:.0%}")
-    print(f"  PV pieces (mean £bn): capex -{res.pv_capex / bn:.2f}, "
-          f"CfD ops +{res.pv_cfd.mean() / bn:.2f}, merchant ops +{res.pv_merchant.mean() / bn:.2f}, "
-          f"decom -{res.pv_decom / bn:.2f}")
+    print(f"NPV of building now, {n_paths:,} futures: average {money(s['mean'])}, "
+          f"P10 {money(s['p10'])}, median {money(s['p50'])}, P90 {money(s['p90'])}; "
+          f"{s['prob_negative']:.0%} of futures lose money")
+    print(f"  average value today: build cost {money(-res.pv_capex)}, "
+          f"CfD-year profit {money(res.pv_cfd.mean())}, "
+          f"merchant-year profit {money(res.pv_merchant.mean())}, "
+          f"decommissioning {money(-res.pv_decom)}")
     n = res.npv.shape[0]
     after = value_paths(pp.annual_prices[:n], gp.generation_mwh[:n], tax_rate=P.TAX_RATE,
                         wacc=P.POST_TAX_WACC).summary()
-    print(f"  After-tax view ({P.TAX_RATE:.0%} tax, discounted at {P.POST_TAX_WACC:.2%}): "
-          f"mean £{after['mean'] / bn:+.3f}bn, P(NPV<0) {after['prob_negative']:.0%}")
+    print(f"  after-tax view ({P.TAX_RATE:.0%} tax, discounted at {P.POST_TAX_WACC:.2%}): "
+          f"average {money(after['mean'])}; {after['prob_negative']:.0%} of futures lose money")
 
 
 if __name__ == "__main__":

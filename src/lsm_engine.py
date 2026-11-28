@@ -30,7 +30,7 @@ import numpy as np
 from config import parameters as P
 from src.price_simulator import simulate_price_paths
 from src.generation_model import simulate_generation
-from src.financial_model import value_from_decision_year, value_paths, divestment_advantage
+from src.financial_model import value_from_decision_year, value_paths, divestment_advantage, money
 
 LIFE = P.OPERATING_LIFE_YEARS
 
@@ -232,19 +232,18 @@ def simulate(n_paths=P.N_PATHS, extra_price_years=0, seed=P.RANDOM_SEED, capacit
 
 
 def report(n_paths=P.N_PATHS, option="defer") -> str:
-    bn = 1e9
     if option == "defer":
         price, gen = simulate(n_paths, extra_price_years=P.DEFERRAL_MAX_YEARS)
         full = defer_option(price, gen, can_walk_away=True)
         timing = defer_option(price, gen, can_walk_away=False)
         mix = _mix(full.commit_year, np.arange(full.d_max + 1))
         return "\n".join([
-            f"Defer option ({price.shape[0]:,} paths, up to {full.d_max} yr):",
-            f"  commit today (static NPV)     £{full.static_npv / bn:+.3f}bn",
-            f"  defer + timing only           £{timing.option_value / bn:+.3f}bn",
-            f"  defer + walk-away             £{full.option_value / bn:+.3f}bn  "
-            f"(premium £{full.premium / bn:+.3f}bn)",
-            "  commit-year mix: " + ", ".join(f"yr{t} {mix[t]:.0%}" for t in range(full.d_max + 1))
+            f"Defer: the right to wait up to {full.d_max} years ({price.shape[0]:,} futures)",
+            f"  build now                        {money(full.static_npv)}",
+            f"  wait, then must build            {money(timing.option_value)}",
+            f"  wait, may never build            {money(full.option_value)}  "
+            f"(waiting adds {money(full.premium).lstrip('+')})",
+            "  built in: " + ", ".join(f"year {t} {mix[t]:.0%}" for t in range(full.d_max + 1))
             + f", never {mix['never']:.0%}",
         ])
     if option == "expand":
@@ -255,11 +254,11 @@ def report(n_paths=P.N_PATHS, option="defer") -> str:
         res = expand_option(price, gen2)
         mix = _mix(res.exercise_year, res.decision_years)
         return "\n".join([
-            f"Expand option ({price.shape[0]:,} paths, +{P.PHASE2_CAPACITY_MW:.0f}MW merchant):",
-            f"  expand at first chance        £{res.expand_now / bn:+.3f}bn",
-            f"  expand option (optimal time)  £{res.option_value / bn:+.3f}bn  "
-            f"(premium £{res.premium / bn:+.3f}bn)",
-            "  exercise mix: " + ", ".join(f"yr{int(d)} {mix[int(d)]:.0%}" for d in res.decision_years)
+            f"Expand: the right to add a {P.PHASE2_CAPACITY_MW:.0f} MW merchant second phase "
+            f"({price.shape[0]:,} futures)",
+            f"  commit at the first chance       {money(res.expand_now)}",
+            f"  keep the option                  {money(res.option_value)}",
+            "  built in: " + ", ".join(f"year {int(d)} {mix[int(d)]:.0%}" for d in res.decision_years)
             + f", never {mix['never']:.0%}",
         ])
     if option == "abandon":
@@ -267,13 +266,13 @@ def report(n_paths=P.N_PATHS, option="defer") -> str:
         res = abandon_option(price, gen)
         sellers = res.sell_year[res.sell_year >= 0]
         return "\n".join([
-            f"Abandon option ({price.shape[0]:,} paths, buyer WACC {res.buyer_wacc:.1%} vs ours "
-            f"{P.WACC:.1%}, txn {res.transaction_cost:.0%}):",
-            f"  build and hold (static NPV)   £{res.static_npv / bn:+.3f}bn",
-            f"  with divestment right         £{res.option_value / bn:+.3f}bn  "
-            f"(add-on £{res.add_on / bn:+.3f}bn)",
-            f"  sold: {(res.sell_year >= 0).mean():.0%} of paths, "
-            f"median sale year {int(np.median(sellers)) if sellers.size else -1}",
+            f"Abandon: the right to sell to a buyer discounting at {res.buyer_wacc:.1%} against our "
+            f"{P.WACC:.1%}, with a {res.transaction_cost:.0%} sale cost ({price.shape[0]:,} futures)",
+            f"  build and hold                   {money(res.static_npv)}",
+            f"  with the right to sell           {money(res.option_value)}  "
+            f"(the sale adds {money(res.add_on).lstrip('+')})",
+            f"  sold in {(res.sell_year >= 0).mean():.0%} of futures, typically in operating year "
+            f"{int(np.median(sellers)) if sellers.size else -1}",
         ])
     raise ValueError(f"unknown option {option!r}")
 

@@ -72,7 +72,7 @@ CAPEX_PER_KW = _restate_arup({case: _ARUP_PREDEVELOPMENT[case] + _ARUP_CONSTRUCT
                               for case in _ARUP_CONSTRUCTION})                      # £/kW
 OPEX_PER_MW_YEAR_K = _restate_arup({"low": 73.7, "central": 138.5, "high": 207.2})  # k£/MW/yr, total
 # OPEX split out so the sensitivity can flex the big, location-specific grid charge (TNUoS)
-# separately from the rest. The two add up to OPEX_PER_MW_YEAR_K.
+# separately from the rest. The two add up to OPEX_PER_MW_YEAR_K, to Arup's rounding.
 OPEX_OM_INSURANCE_K = _restate_arup({"low": 38.5, "central": 55.1, "high": 74.3})  # O&M + insurance
 OPEX_TNUOS_K = _restate_arup({"low": 35.3, "central": 83.4, "high": 132.9})        # grid charge
 
@@ -178,7 +178,7 @@ PRICE_RAW_CSV = DATA_RAW_DIR / f"elexon_market_index_{PRICE_DOWNLOAD_START}_{PRI
 PRICE_HISTORY_START = "2024-01-01"
 SIM_START_DATE = "2026-07-01"           # first simulated month (day after the last price observation)
 
-# The long-term price level drifts on a slow random walk (Schwartz and Smith, 2000). Its
+# The long-term price level wanders on a slow random walk (Schwartz and Smith, 2000). Its
 # volatility cannot be pinned down from only ~2.5 years of data, so it is my assumption, tested
 # from 4% to 10%. This is what makes the price fan keep widening with horizon, so that
 # decades-out uncertainty is real.
