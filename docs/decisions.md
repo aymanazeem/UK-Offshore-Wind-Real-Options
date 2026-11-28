@@ -12,7 +12,7 @@ The after-tax view taxes the cash flows at 25%, with the main-pool writing-down 
 
 UK allowances are set on the build cost in the pounds of the year it is spent and are not indexed, so in the after-tax view they lose value to Arup's 2% inflation. Indexing them would add £64m. The view also leaves out any tax relief on decommissioning, worth at most £15m.
 
-The after-tax view is higher than the base case because the allowances deduct the build cost much faster than the farm loses value, 18% in the first year against about 2%, which pushes tax later. With allowances that only kept pace with the farm's loss of value, the after-tax view would be +£23m at 4.65%, close to the base case, and +£210m at 4.16%, where the rest comes from the lower rate. I keep the pre-tax view as the base case because it uses Arup's rate as published, and because I have not checked which allowances an offshore wind farm qualifies for, which could move the after-tax view either way.
+The after-tax view is higher than the base case because the allowances deduct the build cost much faster than the farm loses value, 18% in the first year against about 2%, which pushes tax later. With allowances that only kept pace with the farm's loss of value, the yearly fall in what its remaining cash flows are worth with decommissioning included, the after-tax view would be +£23m at 4.65%, close to the base case, and +£210m at 4.16%, where the rest comes from the lower rate. I keep the pre-tax view as the base case because it uses Arup's rate as published, and because I have not checked which allowances an offshore wind farm qualifies for, which could move the after-tax view either way.
 
 ### Everything is in real 2024 pounds
 
@@ -22,7 +22,7 @@ I work in real 2024 pounds throughout and discount at a real rate. Anything publ
 - Arup's costs and its LCOE benchmark, from 2023 prices, which adds 2.6%.
 - The 2024 auction's CfD strike price, from 2012 prices.
 
-I use CPI because CfD strike prices are set in 2024 prices and rise with CPI, so it keeps every number in the same unit. DESNZ's own factor for moving CfD prices between 2012 and 2024 prices, 0.7177, is the same ratio as the ONS annual averages, 96.1 and 133.9.
+I use CPI because CfD strike prices are set in 2024 prices and rise with CPI, so it keeps every number in the same unit. DESNZ's own factor for moving CfD prices between 2012 and 2024 prices, 0.7177, is the same ratio as the ONS annual averages, 96.1 and 133.9. Those published averages are rounded to one decimal place. The unrounded monthly figures put the 2023 to 2024 rise at 2.54% rather than 2.6%, which would add £3m to the NPV, a reminder that the headline is in effect zero.
 
 The alternative is the GDP deflator, which Arup uses to bring its survey data to 2023 prices. It rose 3.8% from 2023 to 2024, from 96.3 to 100.0, against 2.6% for CPI. Restating Arup's costs with it would lower the NPV by £51m.
 
@@ -54,7 +54,7 @@ The short-term wobble is fitted to 29 month-to-month changes. Its half-life come
 
 ### Each operating year earns its own year's price
 
-The simulated prices count years from today. A farm committed in year d builds for 5 years, so in operating year j it earns the price simulated for year d + 5 + j. This only matters once the CfD ends: the 21st year of operation falls 26 years from today. Reading each year's price as if there were no build would lower the NPV by £6m, because later prices average slightly higher and spread wider.
+The simulated prices count years from today. A farm committed in year d builds for 5 years, so in operating year j it earns the price simulated for year d + 5 + j. This only matters once the CfD ends: the 21st year of operation is the 26th simulated year, which runs from 25 to 26 years from today. Reading each year's price as if there were no build would lower the NPV by £6m, because later prices average slightly higher and spread wider.
 
 ## Costs and output
 

@@ -4,7 +4,7 @@ Proposals, not commitments. The central NPV is about £0, so several of these co
 
 ## 1. Model the transmission link's round trip
 
-The model leaves out the £937/kW transmission link, as Arup does, because the farm pays for it through the TNUoS grid charge. In practice the developer funds the link during the build and recovers its value when it is sold to an offshore transmission owner after first power. Funding it in between is worth £160m to £270m, depending on when the sale happens and whether the sale price covers financing costs. Adding the outflow during the build and the sale proceeds afterwards would remove that gap. It needs Ofgem's rules on what the sale price covers.
+The model leaves out the £937/kW transmission link, as Arup does, because the farm pays for it through the TNUoS grid charge. In practice the developer funds the link during the build and recovers its value when it is sold to an offshore transmission owner after first power. If the sale price does not cover the financing cost, funding the link in between costs £160m to £270m, depending on whether the sale comes one or four years after first power. If it does, the cost is close to zero. Adding the outflow during the build and the sale proceeds afterwards would remove that gap. It needs Ofgem's rules on what the sale price covers.
 
 ## 2. Settle the tax treatment
 
